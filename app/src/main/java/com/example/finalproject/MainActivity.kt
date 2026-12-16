@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -39,7 +40,6 @@ import com.example.finalproject.navigation.Routes
 import com.example.finalproject.navigation.bottomTabs
 import com.example.finalproject.screens.CatalogScreen
 import com.example.finalproject.screens.FavoriteScreen
-import com.example.finalproject.screens.HairstyleDetailsScreen
 import com.example.finalproject.screens.ProfileScreen
 import com.example.finalproject.ui.theme.FinalProjectTheme
 
@@ -65,6 +65,7 @@ fun HomeScreen() {
 
     val currentRoute = backStackEntry?.destination?.route ?: Routes.Profile.route
     val isTabScreen = bottomTabs.any { it.route == currentRoute}
+    val viewModel: AppViewModel = viewModel()
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         bottomBar = {
@@ -104,34 +105,16 @@ fun HomeScreen() {
             modifier = Modifier.padding(innerPadding)
         ) {
             composable(Routes.Profile.route) {
-                ProfileScreen()
+                ProfileScreen(viewModel = viewModel)
             }
             composable(Routes.Catalog.route){
                 CatalogScreen(
-                    onOpenHairstyle = { id ->
-                        navController.navigate(Routes.HairstyleDetails.createRoute(id))
-                    }
+                   viewModel = viewModel
                 )
 
             }
             composable(Routes.Favorite.route){
-                FavoriteScreen()
-            }
-            composable(
-                route = Routes.HairstyleDetails.route,
-                arguments = listOf(
-                    navArgument(Routes.HairstyleDetails.ARG_ID) {
-                        type = NavType.StringType
-                    }
-                )
-            ) { entry ->
-                val hairstyleId = entry.arguments
-                    ?.getString(Routes.HairstyleDetails.ARG_ID)
-                    .orEmpty()
-                HairstyleDetailsScreen(
-                    hairstyleId = hairstyleId,
-                    onBack = { navController.popBackStack() }
-                )
+                FavoriteScreen(viewModel = viewModel)
             }
 
         }
